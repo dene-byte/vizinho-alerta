@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers.alertas import router as alertas_router
 from app.routers.admin import router as admin_router
+from app.routers.contribuicoes import router as contribuicoes_router
 
 
 app = FastAPI(
@@ -31,6 +32,7 @@ app.add_middleware(
 
 app.include_router(alertas_router)
 app.include_router(admin_router)
+app.include_router(contribuicoes_router)
 
 
 @app.get("/")

@@ -1,6 +1,5 @@
-
 /* ==========================================
-   VIZINHO ALERTA - NOVA IDENTIDADE VISUAL
+   VIZINHO ALERTA - IDENTIDADE VISUAL
 ========================================== */
 
 :root {
@@ -578,6 +577,178 @@ select:disabled {
 }
 
 /* ==========================================
+   CONTRIBUIÇÕES COMUNITÁRIAS - PÚBLICO
+========================================== */
+
+.secao-contribuicoes {
+    background: #f0f8ff;
+    border: 1px solid #cfe3f8;
+    border-left: 6px solid var(--verde);
+    border-radius: 13px;
+    padding: 20px;
+    margin-top: 22px;
+}
+
+.secao-contribuicoes h4 {
+    color: var(--azul-escuro);
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+}
+
+.secao-contribuicoes > p {
+    color: var(--cinza);
+    font-size: 0.98rem;
+}
+
+.form-contribuicao {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.form-contribuicao label {
+    color: var(--azul-escuro);
+    font-weight: bold;
+}
+
+.form-contribuicao textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 13px;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    font-family: Arial, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    resize: vertical;
+    color: var(--texto);
+}
+
+.form-contribuicao textarea:focus {
+    border-color: var(--verde);
+    outline: 3px solid rgba(21, 150, 107, 0.15);
+}
+
+.form-contribuicao button {
+    background: var(--verde);
+    margin: 8px 0 0;
+    max-width: 100%;
+}
+
+.form-contribuicao button:hover {
+    background: #107653;
+}
+
+.lista-contribuicoes-aprovadas {
+    margin-top: 18px;
+}
+
+.lista-contribuicoes-aprovadas h5 {
+    color: var(--azul-escuro);
+    font-size: 1.05rem;
+    margin-bottom: 12px;
+}
+
+.contribuicao-aprovada {
+    background: white;
+    border: 1px solid #ccebd9;
+    border-left: 5px solid var(--verde);
+    border-radius: 10px;
+    padding: 15px;
+    margin: 12px 0;
+}
+
+.mensagem-contribuicao {
+    color: var(--texto);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    margin-bottom: 0;
+}
+
+/* ==========================================
+   CONTRIBUIÇÕES - ADMINISTRAÇÃO
+========================================== */
+
+#lista-contribuicoes-admin {
+    margin-top: 20px;
+}
+
+#lista-contribuicoes-admin article {
+    background: #f8faff;
+    border: 1px solid #dce6f2;
+    border-left: 7px solid var(--roxo);
+    border-radius: 12px;
+    padding: 22px;
+    margin: 18px 0;
+}
+
+#lista-contribuicoes-admin article h3 {
+    color: var(--azul-escuro);
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+}
+
+#lista-contribuicoes-admin article p {
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.status-contribuicao {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 0.92rem;
+    margin: 8px 0;
+}
+
+.status-contribuicao-pendente {
+    background: #fff3cd;
+    color: #795600;
+}
+
+.status-contribuicao-aprovada {
+    background: #d1f1df;
+    color: #0f6841;
+}
+
+.status-contribuicao-rejeitada {
+    background: #ffebee;
+    color: #a31515;
+}
+
+.acoes-contribuicao {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.acoes-contribuicao button {
+    flex: 1 1 180px;
+    width: auto;
+    max-width: none;
+    margin: 5px 0;
+}
+
+.acoes-contribuicao button:first-child {
+    background: var(--verde);
+}
+
+.acoes-contribuicao button:first-child:hover {
+    background: #107653;
+}
+
+.acoes-contribuicao button:last-child {
+    background: var(--vermelho);
+}
+
+.acoes-contribuicao button:last-child:hover {
+    background: #a72d38;
+}
+
+/* ==========================================
    RODAPÉ
 ========================================== */
 
@@ -677,4 +848,99 @@ footer p {
     #lista-alertas-admin article {
         padding: 16px;
     }
+
+    .secao-contribuicoes {
+        padding: 16px;
+    }
+
+    #lista-contribuicoes-admin article {
+        padding: 16px;
+    }
+
+
+}
+
+/* ==========================================
+   ACESSIBILIDADE - MOVIMENTO REDUZIDO
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* BOTOES PRINCIPAIS - TEXTO SEMPRE VISIVEL */
+.acoes button {
+    background: #f1f5f9 !important;
+    color: #142b4a !important;
+    -webkit-text-fill-color: #142b4a !important;
+    border: 2px solid #cbd5e1 !important;
+    font-weight: bold;
+    opacity: 1 !important;
+    visibility: visible !important;
+    text-shadow: none !important;
+}
+
+#botao-cadastrar:hover,
+#botao-cadastrar:focus {
+    background: #198754 !important;
+    color: white !important;
+    -webkit-text-fill-color: white !important;
+}
+
+#botao-consultar:hover,
+#botao-consultar:focus {
+    background: #2463a6 !important;
+    color: white !important;
+    -webkit-text-fill-color: white !important;
+}
+
+#botao-administracao:hover,
+#botao-administracao:focus {
+    background: #7047b8 !important;
+    color: white !important;
+    -webkit-text-fill-color: white !important;
+}
+
+/* ==========================================
+   PADRONIZACAO GLOBAL DOS BOTOES
+========================================== */
+
+button {
+    background: #f1f5f9 !important;
+    color: #142b4a !important;
+    -webkit-text-fill-color: #142b4a !important;
+    border: 2px solid #cbd5e1 !important;
+    font-weight: bold !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    text-shadow: none !important;
+}
+
+button:hover,
+button:focus-visible {
+    background: #2474c6 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border-color: #195a9c !important;
+}
+
+button:disabled {
+    opacity: 0.65 !important;
+    cursor: not-allowed !important;
+}
+
+/* Mantem a identificacao vermelha do ditado por voz */
+#botao-ditado.ouvindo,
+#botao-ditado.ouvindo:hover {
+    background: #c62828 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    border-color: #8e0000 !important;
 }

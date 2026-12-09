@@ -3,7 +3,7 @@
 // VIZINHO ALERTA - JAVASCRIPT PRINCIPAL
 // ==========================================
 
-const API_URL = "https://vizinho-alerta-api.onrender.com";
+const API_URL = "http://127.0.0.1:8000";
 
 // ==========================================
 // IDENTIFICAÇÃO DAS TELAS
@@ -57,6 +57,7 @@ const mensagemLoginAdmin = document.getElementById("mensagem-login-admin");
 const listaAlertasAdmin = document.getElementById("lista-alertas-admin");
 const botaoAtualizarAdmin = document.getElementById("botao-atualizar-admin");
 const botaoSairAdmin = document.getElementById("botao-sair-admin");
+const listaContribuicoesAdmin = document.getElementById("lista-contribuicoes-admin");
 
 // O token permanece somente na memória desta página.
 let tokenAdmin = null;
@@ -595,6 +596,7 @@ async function consultarAlertas() {
                 status
             );
 
+            adicionarAreaContribuicao(alerta, item);
             area.appendChild(item);
         });
 
@@ -603,6 +605,289 @@ async function consultarAlertas() {
             "Não foi possível carregar os alertas. Verifique a conexão com a API.";
 
         console.error("Erro ao consultar alertas:", erro);
+    }
+}
+
+// ==========================================
+// CONTRIBUIÇÕES DOS MORADORES
+// ==========================================
+
+function adicionarAreaContribuicao(alerta, cartao) {
+    const secao = document.createElement("section");
+    const titulo = document.createElement("h4");
+    const lista = document.createElement("div");
+    const botao = document.createElement("button");
+    const formulario = document.createElement("form");
+    const rotulo = document.createElement("label");
+    const campo = document.createElement("textarea");
+    const botaoVoz = document.createElement("button");
+    const enviar = document.createElement("button");
+    const aviso = document.createElement("p");
+
+    titulo.textContent = "Contribuições da comunidade";
+    lista.className = "lista-contribuicoes-aprovadas";
+
+    botao.type = "button";
+    botao.textContent = "Contribuir com este alerta";
+    botao.setAttribute("aria-expanded", "false");
+
+    formulario.className = "form-contribuicao";
+    formulario.hidden = true;
+
+    const idCampo = `contribuicao-${alerta.id}`;
+
+    rotulo.htmlFor = idCampo;
+    rotulo.textContent = "Escreva ou dite sua contribuição:";
+
+    campo.id = idCampo;
+    campo.required = true;
+    campo.minLength = 5;
+    campo.maxLength = 1000;
+    campo.rows = 4;
+    campo.placeholder =
+        "Compartilhe uma orientação, informação ou oferta de ajuda...";
+    campo.setAttribute("aria-label", "Texto da contribuição");
+
+    botaoVoz.type = "button";
+    botaoVoz.textContent = "🎤 Falar contribuição";
+    botaoVoz.setAttribute("aria-pressed", "false");
+
+    enviar.type = "submit";
+    enviar.textContent = "Enviar contribuição";
+
+    aviso.setAttribute("aria-live", "polite");
+
+    // Abrir e fechar o formulário de contribuição.
+    botao.addEventListener("click", function () {
+        formulario.hidden = !formulario.hidden;
+
+        botao.setAttribute(
+            "aria-expanded",
+            String(!formulario.hidden)
+        );
+
+        if (!formulario.hidden) {
+            campo.focus();
+        }
+    });
+
+    // ==========================================
+    // DITADO POR VOZ DA CONTRIBUIÇÃO
+    // ==========================================
+
+    let reconhecimento = null;
+    let textoReconhecido = "";
+
+    botaoVoz.addEventListener("click", function () {
+        const Reconhecimento =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+        if (!Reconhecimento) {
+            aviso.textContent =
+                "Seu navegador não oferece suporte ao ditado por voz. Você pode digitar sua contribuição.";
+            return;
+        }
+
+        // Se o reconhecimento já estiver ativo, interrompe a gravação.
+        if (reconhecimento) {
+            reconhecimento.stop();
+            return;
+        }
+
+        reconhecimento = new Reconhecimento();
+
+        const textoAnterior = campo.value.trim();
+        textoReconhecido = "";
+
+        reconhecimento.lang = "pt-BR";
+        reconhecimento.continuous = false;
+        reconhecimento.interimResults = true;
+        reconhecimento.maxAlternatives = 1;
+
+        botaoVoz.textContent = "🔴 Ouvindo... fale agora";
+        botaoVoz.setAttribute("aria-pressed", "true");
+
+        aviso.textContent =
+            "Microfone ativo! Fale sua contribuição.";
+
+        campo.focus();
+
+        reconhecimento.onstart = function () {
+            aviso.textContent =
+                "🔴 Microfone ativo! Pode falar. Sua fala será transformada em texto.";
+        };
+
+        reconhecimento.onresult = function (evento) {
+            let textoParcial = "";
+
+            for (
+                let i = evento.resultIndex;
+                i < evento.results.length;
+                i++
+            ) {
+                const resultado = evento.results[i];
+                const texto = resultado[0].transcript;
+
+                if (resultado.isFinal) {
+                    textoReconhecido += texto + " ";
+                } else {
+                    textoParcial += texto;
+                }
+            }
+
+            campo.value = [
+                textoAnterior,
+                textoReconhecido.trim(),
+                textoParcial.trim()
+            ].filter(Boolean).join(" ");
+
+            aviso.textContent = textoParcial
+                ? `🔴 Ouvindo: ${textoParcial}`
+                : "Texto reconhecido! Pode continuar falando.";
+        };
+
+        reconhecimento.onerror = function (evento) {
+            if (evento.error === "not-allowed") {
+                aviso.textContent =
+                    "Acesso ao microfone bloqueado. Autorize o microfone no navegador.";
+            } else if (evento.error === "no-speech") {
+                aviso.textContent =
+                    "Nenhuma fala identificada. Tente novamente.";
+            } else {
+                aviso.textContent =
+                    "Não foi possível reconhecer a voz. Você pode digitar sua contribuição.";
+            }
+        };
+
+        reconhecimento.onend = function () {
+            reconhecimento = null;
+
+            botaoVoz.textContent = "🎤 Falar contribuição";
+            botaoVoz.setAttribute("aria-pressed", "false");
+
+            if (campo.value.trim()) {
+                aviso.textContent =
+                    "Ditado finalizado! Confira o texto antes de enviar.";
+            }
+        };
+
+        try {
+            reconhecimento.start();
+        } catch (erro) {
+            reconhecimento = null;
+
+            botaoVoz.textContent = "🎤 Falar contribuição";
+            botaoVoz.setAttribute("aria-pressed", "false");
+
+            aviso.textContent =
+                "Não foi possível iniciar o microfone. Tente novamente.";
+
+            console.error(
+                "Erro no ditado da contribuição:",
+                erro
+            );
+        }
+    });
+
+    // ==========================================
+    // ENVIAR CONTRIBUIÇÃO PARA A API
+    // ==========================================
+
+    formulario.addEventListener("submit", async function (evento) {
+        evento.preventDefault();
+
+        const mensagem = campo.value.trim();
+
+        if (mensagem.length < 5 || mensagem.length > 1000) {
+            aviso.textContent =
+                "Escreva uma mensagem entre 5 e 1.000 caracteres.";
+            return;
+        }
+
+        enviar.disabled = true;
+        aviso.textContent = "Enviando contribuição...";
+
+        try {
+            const resposta = await fetch(
+                `${API_URL}/alertas/${alerta.id}/contribuicoes`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        mensagem: mensagem
+                    })
+                }
+            );
+
+            if (!resposta.ok) {
+                throw new Error(
+                    "Não foi possível enviar a contribuição."
+                );
+            }
+
+            campo.value = "";
+            formulario.hidden = true;
+
+            botao.setAttribute("aria-expanded", "false");
+
+            aviso.textContent =
+                "Contribuição enviada! Ela ficará aguardando a aprovação do administrador.";
+
+        } catch (erro) {
+            aviso.textContent = erro.message;
+
+        } finally {
+            enviar.disabled = false;
+        }
+    });
+
+    formulario.append(
+        rotulo,
+        campo,
+        botaoVoz,
+        enviar
+    );
+
+    secao.append(
+        titulo,
+        lista,
+        botao,
+        formulario,
+        aviso
+    );
+
+    cartao.appendChild(secao);
+
+    carregarContribuicoesPublicadas(alerta.id, lista);
+}
+
+// ==========================================
+// CARREGAR CONTRIBUIÇÕES APROVADAS
+// ==========================================
+
+async function carregarContribuicoesPublicadas(alertaId, lista) {
+    try {
+        const resposta = await fetch(
+            `${API_URL}/alertas/${alertaId}/contribuicoes`
+        );
+
+        if (!resposta.ok) return;
+
+        const contribuicoes = await resposta.json();
+
+        if (contribuicoes.length === 0) return;
+
+        contribuicoes.forEach(function (contribuicao) {
+            const mensagem = document.createElement("p");
+            mensagem.textContent = contribuicao.mensagem;
+            lista.appendChild(mensagem);
+        });
+
+    } catch (erro) {
+        console.error("Erro ao carregar contribuições:", erro);
     }
 }
 
@@ -670,7 +955,9 @@ async function fazerLoginAdmin(evento) {
         }
 
         mostrarTela("admin");
+
         await carregarAlertasAdmin();
+        await carregarContribuicoesAdmin();
 
     } catch (erro) {
         tokenAdmin = null;
@@ -733,7 +1020,7 @@ async function carregarAlertasAdmin() {
 
         if (alertas.length === 0) {
             listaAlertasAdmin.textContent =
-                "Não há alertas cadastrados no momento.";
+                "Não há alertas pendentes ou em análise no momento.";
             return;
         }
 
@@ -835,22 +1122,24 @@ function criarCartaoAdmin(alerta) {
     const botaoExcluir = document.createElement("button");
     botaoExcluir.type = "button";
     botaoExcluir.textContent = "Excluir alerta";
+
     botaoExcluir.addEventListener("click", function () {
         const confirmar = window.confirm(
-            "Tem certeza de que deseja excluir permanentemente este alerta? Esta ação não poderá ser desfeita."
+            "Tem certeza de que deseja excluir este alerta?"
         );
 
         if (confirmar) {
             excluirAlertaAdmin(alerta.id);
         }
     });
+
     acoes.appendChild(botaoExcluir);
     item.appendChild(acoes);
     listaAlertasAdmin.appendChild(item);
 }
 
 // ==========================================
-// ATUALIZAR STATUS DO ALERTA
+// EXCLUIR ALERTA
 // ==========================================
 
 async function excluirAlertaAdmin(id) {
@@ -889,6 +1178,11 @@ async function excluirAlertaAdmin(id) {
         console.error("Erro ao excluir alerta:", erro);
     }
 }
+
+// ==========================================
+// ATUALIZAR STATUS DO ALERTA
+// ==========================================
+
 async function atualizarStatusAdmin(id, novoStatus) {
     if (!tokenAdmin) {
         mostrarTela("loginAdmin");
@@ -941,6 +1235,7 @@ async function atualizarStatusAdmin(id, novoStatus) {
 if (botaoAtualizarAdmin) {
     botaoAtualizarAdmin.addEventListener("click", function () {
         carregarAlertasAdmin();
+        carregarContribuicoesAdmin();
     });
 }
 
@@ -965,6 +1260,216 @@ if (botaoSairAdmin) {
             listaAlertasAdmin.innerHTML = "";
         }
 
+        if (listaContribuicoesAdmin) {
+            listaContribuicoesAdmin.innerHTML = "";
+        }
+
         mostrarTela("inicio");
     });
+}
+
+// ==========================================
+// CONTRIBUIÇÕES COMUNITÁRIAS - ADMINISTRAÇÃO
+// ==========================================
+
+async function carregarContribuicoesAdmin() {
+    if (!tokenAdmin || !listaContribuicoesAdmin) return;
+
+    listaContribuicoesAdmin.innerHTML =
+        "<p>Carregando contribuições...</p>";
+
+    try {
+        const resposta = await fetch(
+            `${API_URL}/admin/contribuicoes`,
+            {
+                headers: {
+                    "Authorization": `Bearer ${tokenAdmin}`
+                }
+            }
+        );
+
+        if (resposta.status === 401) {
+            tokenAdmin = null;
+            listaContribuicoesAdmin.innerHTML = "";
+            mostrarTela("loginAdmin");
+
+            if (mensagemLoginAdmin) {
+                mensagemLoginAdmin.textContent =
+                    "Sua sessão expirou. Faça login novamente.";
+                mensagemLoginAdmin.className = "erro";
+            }
+
+            return;
+        }
+
+        if (!resposta.ok) {
+            throw new Error("Erro ao carregar contribuições.");
+        }
+
+        const contribuicoes = await resposta.json();
+
+        listaContribuicoesAdmin.innerHTML = "";
+
+        if (contribuicoes.length === 0) {
+            listaContribuicoesAdmin.innerHTML =
+                "<p>Nenhuma contribuição recebida até o momento.</p>";
+            return;
+        }
+
+        contribuicoes.forEach(criarCartaoContribuicaoAdmin);
+
+    } catch (erro) {
+        listaContribuicoesAdmin.innerHTML =
+            "<p>Não foi possível carregar as contribuições.</p>";
+
+        console.error("Erro ao carregar contribuições:", erro);
+    }
+}
+
+function criarCartaoContribuicaoAdmin(contribuicao) {
+    const item = document.createElement("article");
+
+    const titulo = document.createElement("h4");
+    titulo.textContent =
+        `Contribuição do alerta #${contribuicao.alerta_id}`;
+
+    const mensagem = document.createElement("p");
+    mensagem.textContent = contribuicao.mensagem;
+
+    const data = document.createElement("p");
+    data.textContent =
+        `Enviada em: ${formatarDataBrasileira(contribuicao.criado_em)}`;
+
+    const status = document.createElement("p");
+    status.textContent = `Status: ${contribuicao.status}`;
+    status.className = "status-contribuicao";
+
+    item.append(titulo, mensagem, data, status);
+
+    const acoes = document.createElement("div");
+    acoes.className = "acoes-contribuicao";
+
+    if (contribuicao.status === "pendente") {
+        const aprovar = document.createElement("button");
+        aprovar.type = "button";
+        aprovar.textContent = "Aprovar";
+
+        aprovar.addEventListener("click", () => {
+            atualizarStatusContribuicao(contribuicao.id, "aprovada");
+        });
+
+        const rejeitar = document.createElement("button");
+        rejeitar.type = "button";
+        rejeitar.textContent = "Rejeitar";
+
+        rejeitar.addEventListener("click", () => {
+            if (window.confirm("Deseja realmente rejeitar esta contribuição?")) {
+                atualizarStatusContribuicao(contribuicao.id, "rejeitada");
+            }
+        });
+
+        acoes.append(aprovar, rejeitar);
+    }
+
+    const excluir = document.createElement("button");
+    excluir.type = "button";
+    excluir.textContent = "Excluir";
+
+    excluir.addEventListener("click", () => {
+        if (window.confirm(
+            "Deseja realmente excluir esta contribuição? Esta ação não poderá ser desfeita."
+        )) {
+            excluirContribuicao(contribuicao.id);
+        }
+    });
+
+    acoes.appendChild(excluir);
+    item.appendChild(acoes);
+    listaContribuicoesAdmin.appendChild(item);
+}
+
+// ==========================================
+// ATUALIZAR STATUS DA CONTRIBUIÇÃO
+// ==========================================
+
+async function atualizarStatusContribuicao(id, novoStatus) {
+    if (!tokenAdmin) return;
+
+    try {
+        const resposta = await fetch(
+            `${API_URL}/admin/contribuicoes/${id}/status?novo_status=${encodeURIComponent(novoStatus)}`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Authorization": `Bearer ${tokenAdmin}`
+                }
+            }
+        );
+
+        if (resposta.status === 401) {
+            tokenAdmin = null;
+            mostrarTela("loginAdmin");
+
+            if (mensagemLoginAdmin) {
+                mensagemLoginAdmin.textContent =
+                    "Sua sessão expirou. Faça login novamente.";
+                mensagemLoginAdmin.className = "erro";
+            }
+
+            return;
+        }
+
+        if (!resposta.ok) {
+            throw new Error("Não foi possível atualizar a contribuição.");
+        }
+
+        await carregarContribuicoesAdmin();
+
+    } catch (erro) {
+        window.alert("Não foi possível atualizar a contribuição.");
+        console.error(erro);
+    }
+}
+
+// ==========================================
+// EXCLUIR CONTRIBUIÇÃO
+// ==========================================
+
+async function excluirContribuicao(id) {
+    if (!tokenAdmin) return;
+
+    try {
+        const resposta = await fetch(
+            `${API_URL}/admin/contribuicoes/${id}`,
+            {
+                method: "DELETE",
+                headers: {
+                    "Authorization": `Bearer ${tokenAdmin}`
+                }
+            }
+        );
+
+        if (resposta.status === 401) {
+            tokenAdmin = null;
+            mostrarTela("loginAdmin");
+
+            if (mensagemLoginAdmin) {
+                mensagemLoginAdmin.textContent =
+                    "Sua sessão expirou. Faça login novamente.";
+                mensagemLoginAdmin.className = "erro";
+            }
+
+            return;
+        }
+
+        if (!resposta.ok) {
+            throw new Error("Não foi possível excluir a contribuição.");
+        }
+
+        await carregarContribuicoesAdmin();
+
+    } catch (erro) {
+        window.alert("Não foi possível excluir a contribuição.");
+        console.error(erro);
+    }
 }

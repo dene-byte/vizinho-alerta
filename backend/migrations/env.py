@@ -5,7 +5,7 @@ from alembic import context
 
 from app.db.base import Base
 from app.db.session import engine, DATABASE_URL
-from app.models import Alerta
+from app.models import Alerta, Contribuicao
 
 
 config = context.config
@@ -39,8 +39,7 @@ def run_migrations_online() -> None:
         )
 
         with context.begin_transaction():
-            context.run_migrations()
-
+            context.run_migrations()s
 
 if context.is_offline_mode():
     run_migrations_offline()
